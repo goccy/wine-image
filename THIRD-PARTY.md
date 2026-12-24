@@ -1,17 +1,14 @@
 # Third-party software
 
-What `wine.img` holds, under which licenses, and where its source is. Every
-program that imports this package carries it. The code of this repository is
-MIT licensed ([LICENSE](LICENSE)).
+What the image holds, under which licenses, and where its source is. What is
+written in this repository is MIT licensed ([LICENSE](LICENSE)).
 
 The license texts are in the image, in `/usr/share/licenses` (for a Windows
 program `Z:\usr\share\licenses`), so that they go where the image goes. Its
-parts are separate files of the image's file system, and
-[wine-image](https://github.com/goccy/wine-image), which builds `wine.img`,
-makes an image with others in their place.
+parts are separate files of its file system, and `image/` builds one with
+others in their place.
 
-The source of all of it is also in `sources.tar` of the wine-image release the
-file is from.
+The source of all of it is also in `sources.tar` of each release.
 
 ## Wine
 
@@ -50,10 +47,3 @@ libraries (GPL with the runtime library exception).
   by the source package and version of that list.
 - License texts: `/usr/share/licenses/debian`, a file a package, and the texts
   they refer to in `common-licenses`.
-
-## Go modules
-
-`github.com/klauspost/compress` (BSD-3-Clause, and others for parts of it),
-which decompresses the image, is in every program that imports this package:
-its license is
-[LICENSE](https://github.com/klauspost/compress/blob/v1.21.0/LICENSE).
