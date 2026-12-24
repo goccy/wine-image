@@ -16,10 +16,10 @@ image:
 ## test: test the compressor, and run the Windows program probe in the image,
 ## built for arm64 and x64.
 test:
-	go test ./seekable
+	go test ./cmd/seekable
 	mkdir -p $(OUT)/probes
-	GOOS=windows GOARCH=arm64 go build -o $(OUT)/probes/arm64.exe ./probe
-	GOOS=windows GOARCH=amd64 go build -o $(OUT)/probes/amd64.exe ./probe
+	GOOS=windows GOARCH=arm64 go build -o $(OUT)/probes/arm64.exe ./cmd/probe
+	GOOS=windows GOARCH=amd64 go build -o $(OUT)/probes/amd64.exe ./cmd/probe
 	$(DOCKER) run --rm -v "$(CURDIR)/$(OUT)/probes:/probes:ro" $(IMAGE) 'Z:\probes\arm64.exe'
 	$(DOCKER) run --rm -v "$(CURDIR)/$(OUT)/probes:/probes:ro" $(IMAGE) 'Z:\probes\amd64.exe'
 
@@ -31,7 +31,7 @@ release:
 	$(DOCKER) run --rm --privileged $(IMAGE)-erofs sh -c \
 		'mount -t erofs -o ro,loop /build/wine.erofs /mnt && diff -r --no-dereference /rootfs /mnt'
 	$(DOCKER) run --rm $(IMAGE)-erofs cat /build/wine.erofs > $(OUT)/wine.erofs
-	go run ./seekable $(OUT)/wine.erofs $(OUT)/release/wine.erofs.zst
+	go run ./cmd/seekable $(OUT)/wine.erofs $(OUT)/release/wine.erofs.zst
 	zstd -q -d -c $(OUT)/release/wine.erofs.zst | cmp - $(OUT)/wine.erofs
 
 ## sources: the source of the software in the image, as one file.

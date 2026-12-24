@@ -70,8 +70,8 @@ $ docker run --rm -v "$PWD:/work" wine-image 'Z:\work\program.exe'
   and Hangover's Wine (`packages.sh`), the root file system (`rootfs.sh`), the
   Wine prefix (`prefix.sh`) and the licenses (`licenses.sh`), and for a release
   the file system in a file (`erofs.sh`) and the sources (`sources.sh`).
-- `seekable/` compresses the file system.
-- `probe/` is the Windows program that tests the image.
+- `cmd/seekable/` compresses the file system.
+- `cmd/probe/` is the Windows program that tests the image.
 
 ## License
 
