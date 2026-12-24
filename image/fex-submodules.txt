@@ -1,0 +1,7 @@
+FEX-Emu/rpmalloc ed227446afce6ff505b312bae1e10a3daaeeea39 LICENSE
+FEX-Emu/vixl 6561d40650885ad24fbd0aa0cdb20ccb4808d444 LICENCE
+Cyan4973/xxHash e626a72bc2321cd320e953a0ccf1584cad60f363 LICENSE
+Sonicadvance1/cpp-optparse 9f94388a339fcbb0bc95c17768eb786c85988f6e LICENSE
+ericniebler/range-v3 ca1388fb9da8e69314dda222dc7b139ca84e092f LICENSE.txt
+fmtlib/fmt c07e2aa4b130b4fd359a1c6455a5201b17af01fa LICENSE
+martinus/unordered_dense 3234af2c03549bc85656bfd3a86993bf1cd8aef1 LICENSE

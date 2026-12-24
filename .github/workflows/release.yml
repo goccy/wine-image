@@ -1,0 +1,41 @@
+name: release
+
+# Releases the image. It runs for a tag v* only, builds the image from the
+# tag's source, tests and attests it, and makes the GitHub release.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # the release
+  id-token: write # the identity that signs the attestation
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: make image
+      - run: make test
+      - run: make release
+      - run: make sources
+      - run: make -s notes > out/notes.md
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            out/release/wine.erofs.zst
+            out/release/sources.tar
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          body_path: out/notes.md
+          fail_on_unmatched_files: true
+          files: |
+            out/release/wine.erofs.zst
+            out/release/sources.tar
