@@ -10,38 +10,39 @@ arm64 and for x64.
 - No shell, no 32-bit programs, no display and no sound. Programs can make
   windows, get their messages and draw into bitmaps; nothing is shown.
 
-Its entrypoint is `wine`:
-
-```console
-$ docker load -i wine-image.tar.gz
-$ docker run --rm wine-image cmd /c ver
-$ docker run --rm -v "$PWD:/work" wine-image 'Z:\work\program.exe'
-```
-
-## Building
-
-With a Docker that runs arm64 images, and Go for the test program:
-
-```console
-$ make
-```
-
-`image/` has the Dockerfile and a script for each step: Debian's libraries and
-Hangover's Wine (`packages.sh`), the root file system (`rootfs.sh`), the Wine
-prefix (`prefix.sh`), the licenses (`licenses.sh`), and for a release the
-source of all of it (`sources.sh`). `probe/` is the Windows program that tests
-the image.
-
 ## Releases
 
-A tag `v*` runs `.github/workflows/release.yml`, which builds the image from
-the tag's source on GitHub's runner and releases `wine-image.tar.gz`, the
-image, and `sources.tar`, the source of the software in it. Both have a build
-provenance attestation: GitHub's signed statement of the repository, the
-workflow and the commit a file was built from. To verify one:
+A release has the image as `wine.erofs.zst` (about 80 MB), and `sources.tar`,
+the source of the software in it.
+
+`wine.erofs.zst` is an [EROFS](https://docs.kernel.org/filesystems/erofs.html)
+file system, which Linux mounts, compressed in zstd's
+[seekable format](https://github.com/facebook/zstd/blob/dev/contrib/seekable_format/zstd_seekable_compression_format.md):
+independent frames of 4 MiB, with a table of them at the end. A program can
+read any part of the file system without decompressing the rest, and `zstd -d`
+decompresses all of it.
+
+Programs in it are to be run so:
+
+| | |
+|---|---|
+| Program | `/usr/bin/wine`, with the Windows program and its arguments |
+| Environment | `PATH=/usr/bin HOME=/root LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all` |
+| Working directory | `/wine/drive_c` |
+
+The files must keep their times (Wine makes the prefix anew if `wine.inf` has
+another), and `/wine`, `/root` and `/tmp` must be writable, for example by an
+overlay.
+
+### Verifying a release
+
+A tag `v*` runs `.github/workflows/release.yml`, which builds the files from the
+tag's source on GitHub's runner. Both have a build provenance attestation:
+GitHub's signed statement of the repository, the workflow and the commit a file
+was built from.
 
 ```console
-$ gh attestation verify wine-image.tar.gz \
+$ gh attestation verify wine.erofs.zst \
     --repo goccy/wine-image \
     --signer-workflow goccy/wine-image/.github/workflows/release.yml \
     --deny-self-hosted-runners
@@ -54,6 +55,23 @@ packages, which apt verifies with Debian's keys, of the date set there.
 
 A build made again is not the same to the byte, so that comparing hashes with a
 build of one's own does not stand in for the attestation.
+
+## Building
+
+With a Docker that runs arm64 images, Go and zstd:
+
+```console
+$ make
+$ docker run --rm wine-image cmd /c ver
+$ docker run --rm -v "$PWD:/work" wine-image 'Z:\work\program.exe'
+```
+
+- `image/` has the Dockerfile and a script for each step: Debian's libraries
+  and Hangover's Wine (`packages.sh`), the root file system (`rootfs.sh`), the
+  Wine prefix (`prefix.sh`) and the licenses (`licenses.sh`), and for a release
+  the file system in a file (`erofs.sh`) and the sources (`sources.sh`).
+- `seekable/` compresses the file system.
+- `probe/` is the Windows program that tests the image.
 
 ## License
 

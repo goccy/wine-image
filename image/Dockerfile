@@ -22,6 +22,11 @@ ENV PATH=/usr/bin HOME=/root LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all
 WORKDIR /wine/drive_c
 ENTRYPOINT ["/usr/bin/wine"]
 
+# The image as a file system in a file, for its release.
+FROM build AS erofs
+COPY erofs.sh /build/
+RUN bash /build/erofs.sh
+
 # The source of what is in the image, for its release.
 FROM build AS sources
 COPY sources.sh /build/

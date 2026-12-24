@@ -30,12 +30,12 @@ jobs:
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
-            out/release/wine-image.tar.gz
+            out/release/wine.erofs.zst
             out/release/sources.tar
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           body_path: out/notes.md
           fail_on_unmatched_files: true
           files: |
-            out/release/wine-image.tar.gz
+            out/release/wine.erofs.zst
             out/release/sources.tar
