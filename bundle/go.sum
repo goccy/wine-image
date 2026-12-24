@@ -1,0 +1,6 @@
+github.com/goccy/go-linux v0.3.0 h1:Zh4PiWll9uvjNqkGXao9z6S4U2nJU71X99c7WuWQkrg=
+github.com/goccy/go-linux v0.3.0/go.mod h1:Ng2CPKpkMbtefEw545CvDYMRPCeGih1XRaoOeM9nr5o=
+github.com/goccy/linuxwasm2go v0.4.0 h1:Kigjl9NZgd7/PCw5+qzOnbAH8FsVT11/LW7Orv1Vo8Y=
+github.com/goccy/linuxwasm2go v0.4.0/go.mod h1:zWUfv+mJ5rRb6ghj15dSuWJsJrL3ImO78Oxab91+VGg=
+github.com/klauspost/compress v1.21.0 h1:sGk6j2IOVftytfzKQhHFlCqk29knNsn5S4tp4k0vNGw=
+github.com/klauspost/compress v1.21.0/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
