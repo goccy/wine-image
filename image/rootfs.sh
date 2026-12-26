@@ -34,7 +34,7 @@ aarch64)
 	;;
 x86_64)
 	loader=/lib64/ld-linux-x86-64.so.2
-	strip=strip
+	strip="strip"
 	mkdir $to/lib64
 	ln -s usr/lib64 /rootfs/lib64
 	;;
@@ -75,7 +75,7 @@ sort -u /build/linked.txt > /build/libraries.txt
 while read -r library; do
 	cp -L "$library" "$to/$lib/"
 done < /build/libraries.txt
-cp -L $loader /rootfs$loader
+cp -L "$loader" "/rootfs$loader"
 
 cp -a /usr/lib/locale/C.utf8 $to/lib/locale/
 cp -a /usr/share/fontconfig $to/share/
