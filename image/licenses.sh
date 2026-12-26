@@ -2,9 +2,18 @@
 # Collects the licenses of what is in /rootfs into /rootfs/usr/share/licenses.
 set -euo pipefail
 
-# Hangover's submodules at its release (packages.sh).
-wine=https://raw.githubusercontent.com/AndreRH/wine/4ddf1ba125d126a583e064172e1c114a3f0e6de0
-fex=https://raw.githubusercontent.com/AndreRH/FEX/d4cfb1374afbbda8f3c81bd447eea2c76f41fcc7
+case $(uname -m) in
+aarch64)
+	# Hangover's submodules at its release (packages.sh).
+	wine=https://raw.githubusercontent.com/AndreRH/wine/4ddf1ba125d126a583e064172e1c114a3f0e6de0
+	fex=https://raw.githubusercontent.com/AndreRH/FEX/d4cfb1374afbbda8f3c81bd447eea2c76f41fcc7
+	;;
+x86_64)
+	# The tag wine-12.0-rc3, which WineHQ's packages are built from.
+	wine=https://raw.githubusercontent.com/wine-mirror/wine/c8cb72863a2413b76c292ed9f2bd79cfcd1ecb32
+	fex=
+	;;
+esac
 
 licenses=/rootfs/usr/share/licenses
 mkdir -p $licenses/debian
@@ -42,6 +51,9 @@ for path in AUTHORS COPYING.LIB LICENSE \
 	curl -fsSL --retry 5 --create-dirs -o "$licenses/wine/$path" "$wine/$path"
 done
 
+if [ -z "$fex" ]; then
+	exit
+fi
 # FEX. SoftFloat's license is in each of its files.
 for path in LICENSE FEXCore/LICENSE External/cephes/LICENSE External/tiny-json/LICENSE \
 	External/SoftFloat-3e/src/extF80_add.c; do

@@ -1,10 +1,14 @@
 # wine-image
 
-A small Linux image (arm64) with Wine that runs 64-bit Windows programs, for
-arm64 and for x64.
+Small Linux images with Wine that run 64-bit Windows programs:
 
-- **Wine 12.0-rc3** as [Hangover](https://github.com/AndreRH/hangover) builds
-  it, with all of its 64-bit DLLs, and **FEX**, which runs x64 programs.
+| Image | Runs programs for | Wine 12.0-rc3, with all of its 64-bit DLLs |
+|---|---|---|
+| arm64 | arm64, and x64 through **FEX** | as [Hangover](https://github.com/AndreRH/hangover) builds it |
+| amd64 | x64 | as [WineHQ](https://www.winehq.org/) builds it |
+
+Both have:
+
 - A `C:` drive and a registry that are ready to use, in `/wine`.
 - Wine's fonts, GnuTLS for TLS, and root certificates.
 - No shell, no 32-bit programs, no display and no sound. Programs can make
@@ -12,11 +16,12 @@ arm64 and for x64.
 
 ## Releases
 
-A release has the image as `wine.erofs.zst` (about 80 MB), and `sources.tar`,
-the source of the software in it.
+A release has the images as `wine-arm64.erofs.zst` and `wine-amd64.erofs.zst`,
+and the source of the software in them as `sources-arm64.tar` and
+`sources-amd64.tar`.
 
-`wine.erofs.zst` is an [EROFS](https://docs.kernel.org/filesystems/erofs.html)
-file system, which Linux mounts, compressed in zstd's
+An image is an [EROFS](https://docs.kernel.org/filesystems/erofs.html) file
+system, which Linux mounts, compressed in zstd's
 [seekable format](https://github.com/facebook/zstd/blob/dev/contrib/seekable_format/zstd_seekable_compression_format.md):
 independent frames of 4 MiB, with a table of them at the end. A program can
 read any part of the file system without decompressing the rest, and `zstd -d`
@@ -37,37 +42,39 @@ overlay.
 ### Verifying a release
 
 A tag `v*` runs `.github/workflows/release.yml`, which builds the files from the
-tag's source on GitHub's runner. Both have a build provenance attestation:
+tag's source on GitHub's runners. Each has a build provenance attestation:
 GitHub's signed statement of the repository, the workflow and the commit a file
 was built from.
 
 ```console
-$ gh attestation verify wine.erofs.zst \
+$ gh attestation verify wine-arm64.erofs.zst \
     --repo goccy/wine-image \
     --signer-workflow goccy/wine-image/.github/workflows/release.yml \
     --deny-self-hosted-runners
 ```
 
 It says that the file was built here, from this source. It says nothing of
-what the build downloads: Wine and FEX are the binaries of Hangover's release,
-fixed by their hash in `image/packages.sh`, and the libraries are Debian's
-packages, which apt verifies with Debian's keys, of the date set there.
+what the build downloads: Wine and FEX are the binaries of Hangover's release
+and of WineHQ's packages, fixed by their hash in `image/packages.sh`, and the
+libraries are Debian's packages, which apt verifies with Debian's keys, of the
+date set there.
 
 A build made again is not the same to the byte, so that comparing hashes with a
 build of one's own does not stand in for the attestation.
 
 ## Building
 
-With a Docker that runs arm64 images, Go and zstd:
+With Docker on a machine of the image's architecture (Wine for x64 crashes in
+QEMU's user mode emulation), Go and zstd:
 
 ```console
-$ make
-$ docker run --rm wine-image cmd /c ver
-$ docker run --rm -v "$PWD:/work" wine-image 'Z:\work\program.exe'
+$ make ARCH=arm64
+$ docker run --rm wine-image-arm64 cmd /c ver
+$ docker run --rm -v "$PWD:/work" wine-image-arm64 'Z:\work\program.exe'
 ```
 
 - `image/` has the Dockerfile and a script for each step: Debian's libraries
-  and Hangover's Wine (`packages.sh`), the root file system (`rootfs.sh`), the
+  and Wine (`packages.sh`), the root file system (`rootfs.sh`), the
   Wine prefix (`prefix.sh`) and the licenses (`licenses.sh`), and for a release
   the file system in a file (`erofs.sh`) and the sources (`sources.sh`).
 - `cmd/seekable/` compresses the file system.

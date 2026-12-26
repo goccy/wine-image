@@ -1,21 +1,34 @@
 name: release
 
-# Releases the image. It runs for a tag v* only, builds the image from the
-# tag's source, tests and attests it, and makes the GitHub release.
+# Releases the images. It runs for a tag v* only, builds the image of each
+# architecture from the tag's source, tests and attests it, and makes one GitHub
+# release of them.
 
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write # the release
-  id-token: write # the identity that signs the attestation
-  attestations: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: ubuntu-24.04-arm
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+          - arch: amd64
+            runner: ubuntu-24.04
+    name: build (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write # the identity that signs the attestation
+      attestations: write
+    env:
+      ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -26,16 +39,39 @@ jobs:
       - run: make test
       - run: make release
       - run: make sources
-      - run: make -s notes > out/notes.md
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
-            out/release/wine.erofs.zst
-            out/release/sources.tar
+            out/release/wine-${{ matrix.arch }}.erofs.zst
+            out/release/sources-${{ matrix.arch }}.tar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.arch }}
+          path: out/release
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: out/release
+          merge-multiple: true
+      - run: make -s notes > out/notes.md
       - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           body_path: out/notes.md
           fail_on_unmatched_files: true
           files: |
-            out/release/wine.erofs.zst
-            out/release/sources.tar
+            out/release/wine-arm64.erofs.zst
+            out/release/wine-amd64.erofs.zst
+            out/release/sources-arm64.tar
+            out/release/sources-amd64.tar
