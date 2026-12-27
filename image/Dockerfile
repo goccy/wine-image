@@ -19,7 +19,8 @@ RUN bash /build/licenses.sh
 
 FROM scratch AS image
 COPY --from=build /rootfs /
-ENV PATH=/usr/bin HOME=/root LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all
+USER user
+ENV PATH=/usr/bin HOME=/home/user LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all
 WORKDIR /wine/drive_c
 ENTRYPOINT ["/usr/bin/wine"]
 

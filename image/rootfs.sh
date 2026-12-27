@@ -79,6 +79,9 @@ cp -L "$loader" "/rootfs$loader"
 
 cp -a /usr/lib/locale/C.utf8 $to/lib/locale/
 cp -a /usr/share/fontconfig $to/share/
+# The user the programs run as. Wine names the Windows user after it.
+useradd --uid 1000 --user-group --home-dir /home/user --no-create-home --shell /usr/sbin/nologin user
+install -d -o user -g user /rootfs/home/user
 cp -a /etc/fonts /etc/passwd /etc/group /etc/nsswitch.conf /rootfs/etc/
 cp -L /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/
 echo "127.0.0.1 localhost" > /rootfs/etc/hosts
