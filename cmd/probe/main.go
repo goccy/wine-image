@@ -1,7 +1,8 @@
 //go:build windows
 
 // Command probe is a Windows program that uses what the image has to
-// provide: the registry, files, COM, windows, drawing, TLS and certificates.
+// provide: the registry, files, the user's directories, COM, windows, drawing,
+// TLS and certificates.
 // It prints a line for each and exits with 1 if one does not work.
 package main
 
@@ -34,6 +35,8 @@ func main() {
 	}{
 		{"registry", registry},
 		{"file with a Japanese name", japaneseFile},
+		{"read-only file", readOnlyFile},
+		{"directories of the user", userDirectories},
 		{"COM", com},
 		{"window and messages", window},
 		{"text drawing", drawing},
@@ -101,6 +104,39 @@ func japaneseFile() error {
 		return fmt.Errorf("the directory has %v", entries)
 	}
 	return nil
+}
+
+// readOnlyFile writes to a read-only file, which is to be refused.
+func readOnlyFile() error {
+	dir, err := os.MkdirTemp("", "probe")
+	if err != nil {
+		return err
+	}
+	name := filepath.Join(dir, "file")
+	if err := os.WriteFile(name, []byte("x"), 0o400); err != nil {
+		return err
+	}
+	if err := os.WriteFile(name, []byte("y"), 0o600); !errors.Is(err, os.ErrPermission) {
+		return fmt.Errorf("writing to it: %v, want %v", err, os.ErrPermission)
+	}
+	return nil
+}
+
+// userDirectories looks for the profile of the user who runs the program, in
+// which the registry has the directory for temporary files.
+func userDirectories() error {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return err
+	}
+	if want := filepath.Join(`C:\users`, os.Getenv("USERNAME")); home != want {
+		return fmt.Errorf("the profile is %s, want %s", home, want)
+	}
+	if want := filepath.Join(home, `AppData\Local\Temp`); os.TempDir() != want {
+		return fmt.Errorf("the directory for temporary files is %s, want %s", os.TempDir(), want)
+	}
+	_, err = os.Stat(home)
+	return err
 }
 
 func com() error {

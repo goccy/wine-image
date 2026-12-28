@@ -32,12 +32,19 @@ Programs in it are to be run so:
 | | |
 |---|---|
 | Program | `/usr/bin/wine`, with the Windows program and its arguments |
-| Environment | `PATH=/usr/bin HOME=/root LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all` |
+| User | `user`, 1000, with the group 1000 |
+| Environment | `PATH=/usr/bin HOME=/home/user LANG=C.UTF-8 WINEPREFIX=/wine WINEDEBUG=-all` |
 | Working directory | `/wine/drive_c` |
 
-The files must keep their times (Wine makes the prefix anew if `wine.inf` has
-another), and `/wine`, `/root` and `/tmp` must be writable, for example by an
-overlay.
+The files must keep their owners (Wine takes a prefix only of its own user) and
+times (it makes the prefix anew if `wine.inf` has another), and `/wine`,
+`/home/user` and `/tmp` must be writable, for example by an overlay.
+
+As that user, and not as root, a program is refused what a file's attributes and
+access list deny it. It is an administrator to Windows programs, and can change
+all of the `C:` drive. Two things are for a user of Linux to allow: files that are
+mounted have to be the user's to be written, and ports below 1024 need the sysctl
+`net.ipv4.ip_unprivileged_port_start=0`, which Docker sets.
 
 ### Verifying a release
 
